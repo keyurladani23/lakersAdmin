@@ -2,7 +2,7 @@ import { callApi } from '../interceptor';
 
 // Fetch Admin List API function
 export const fetchAdminListApi = async ({ data }: any) => {
-  const response = await callApi({ url: 'admin/get/list', method: 'POST', body: data });
+  const response = await callApi({ url: 'admin/list', method: 'POST', body: data });
   return response;
 };
 

@@ -31,6 +31,7 @@ const statusOptions = [
   { id: '0', label: 'Inactive' },
 ];
 const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }: Type) => {
+  console.log('formType', formType)
   const { enqueueSnackbar } = useSnackbar();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -45,7 +46,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
       .email(FORM_VALIDATION?.REQUIRED?.INVALID?.EMAIL)
       .matches(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, FORM_VALIDATION?.REQUIRED?.INVALID?.EMAIL)
       .required(FORM_VALIDATION?.REQUIRED?.EMAIL),
-    country_code: yup.object().required(FORM_VALIDATION?.REQUIRED?.COUNTRY_CODE),
     mobile_number: yup
       .string()
       .required(FORM_VALIDATION?.REQUIRED?.MOBILE_NUMBER)
@@ -67,7 +67,7 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
           .oneOf([yup.ref('password')], FORM_VALIDATION?.REQUIRED?.MATCH?.PASSWORD),
       otherwise: (schema) => schema.notRequired(),
     }),
-    is_active: yup
+    status: yup
       .object()
       .transform((value) => (value === '' ? null : value))
       .required(FORM_VALIDATION?.REQUIRED?.STATUS),
@@ -81,7 +81,7 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     mobile_number: '',
     password: '',
     country_code: { code: 'IN', label: 'India', phone: '91' },
-    is_active: { id: 1, label: 'Active' },
+    status: { id: 1, label: 'Active' },
   };
   const editDefaultValues = {
     first_name: '',
@@ -89,7 +89,7 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     email: '',
     mobile_number: '',
     country_code: { code: 'IN', label: 'India', phone: '91' },
-    is_active: { id: 1, label: 'Active' },
+    status: { id: 1, label: 'Active' },
   };
 
   const methods = useForm({
@@ -101,10 +101,11 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
 
   const {
     handleSubmit,
-    formState: { isSubmitting },
+    formState: { isSubmitting, errors },
     setValue,
   } = methods;
-
+  
+  console.log('errors', errors)
   // Form submit handler
   const onSubmit = handleSubmit(async (data: any) => {
     // if (!data?.note || data.note === '') {
@@ -113,11 +114,9 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     // }
     const admindata = {
       ...data,
-      country_code: `+${data.country_code.phone}`,
-      is_active: +data.is_active.id,
+      status: +data.status.id,
       mobile_number: +data.mobile_number,
       ...(formType === 'edit' && { id: editAdminRowId }),
-      ...(formType === 'edit' && { image: data?.image.split('/').pop() }),
     };
     if (formType !== 'edit') {
       const response = await addAdminApi({ admindata });
@@ -155,9 +154,9 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
       );
       setValue('country_code', countryCode);
       const status: any = statusOptions?.find(
-        (statusId: any) => +statusId.id === response?.data?.data?.is_active
+        (statusId: any) => +statusId.id === response?.data?.data?.status
       );
-      setValue('is_active', status);
+      setValue('status', status);
     }
   }, [editAdminRowId, setValue]);
 
@@ -279,13 +278,13 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
           <Grid item xs={12} md={6}>
             <RHFAutocomplete
               fullWidth
-              name="is_active"
+              name="status"
               label="Status"
               options={statusOptions}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               getOptionLabel={(option: any) => option.label}
               onChange={(event, newValue: any) =>
-                setValue('is_active', newValue || null, { shouldValidate: true })
+                setValue('status', newValue || null, { shouldValidate: true })
               }
               required
             />

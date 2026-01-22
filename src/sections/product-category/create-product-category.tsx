@@ -1,0 +1,246 @@
+import * as yup from 'yup';
+import { useSnackbar } from 'notistack';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useState, useEffect, useCallback } from 'react';
+
+import { addAdminApi, editAdminApi, updateAdminApi } from 'src/api/admin';
+
+import { Grid, Stack, Button, IconButton, InputAdornment } from '@mui/material';
+
+import { useBoolean } from 'src/hooks/use-boolean';
+
+import { countries } from 'src/utils/countries';
+import { FORM_VALIDATION } from 'src/utils/constants';
+
+import { Iconify } from 'src/components/iconify';
+// import RHFUploader from 'src/components/hook-form/rhf-uploader';
+import FormProvider, { RHFTextField, RHFAutocomplete } from 'src/components/hook-form';
+
+import ActionNote from '../note';
+
+interface Type {
+    formType: string;
+    fetchAdminList: any;
+    openAdminForm: any;
+    editAdminRowId: string | number | any;
+}
+
+const statusOptions = [
+    { id: '1', label: 'Active' },
+    { id: '0', label: 'Inactive' },
+];
+const CreateProductCategory = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }: Type) => {
+    console.log('formType', formType)
+    const { enqueueSnackbar } = useSnackbar();
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const openNoteForm = useBoolean();
+
+    //  Validation Schema
+    const validationSchema = yup.object().shape({
+        name: yup.string().required(FORM_VALIDATION?.REQUIRED?.FIRST_NAME),
+        last_name: yup.string().required(FORM_VALIDATION?.REQUIRED?.LAST_NAME),
+        email: yup
+            .string()
+            .email(FORM_VALIDATION?.REQUIRED?.INVALID?.EMAIL)
+            .matches(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, FORM_VALIDATION?.REQUIRED?.INVALID?.EMAIL)
+            .required(FORM_VALIDATION?.REQUIRED?.EMAIL),
+        mobile_number: yup
+            .string()
+            .required(FORM_VALIDATION?.REQUIRED?.MOBILE_NUMBER)
+            .matches(/^[0-9]+$/, FORM_VALIDATION?.REQUIRED?.MATCH?.MOBILE_NUMBER)
+            .min(10, FORM_VALIDATION?.REQUIRED?.RANGE?.MOBILE_NUMBER),
+        password: yup.string().when('$formType', {
+            is: 'add',
+            then: (schema) =>
+                schema
+                    .required(FORM_VALIDATION?.REQUIRED?.PASSWORD)
+                    .min(6, FORM_VALIDATION?.REQUIRED?.RANGE?.PASSWORD),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+        confirm_password: yup.string().when('$formType', {
+            is: 'add',
+            then: (schema) =>
+                schema
+                    .required(FORM_VALIDATION?.REQUIRED?.CONFIRM_PASSWORD)
+                    .oneOf([yup.ref('password')], FORM_VALIDATION?.REQUIRED?.MATCH?.PASSWORD),
+            otherwise: (schema) => schema.notRequired(),
+        }),
+        status: yup
+            .object()
+            .transform((value) => (value === '' ? null : value))
+            .required(FORM_VALIDATION?.REQUIRED?.STATUS),
+    });
+
+    // Form defaultValues
+    const defaultValues = {
+        name: '',
+        last_name: '',
+        email: '',
+        mobile_number: '',
+        password: '',
+        country_code: { code: 'IN', label: 'India', phone: '91' },
+        status: { id: 1, label: 'Active' },
+    };
+
+    const methods = useForm({
+        // @ts-ignore
+        resolver: yupResolver(validationSchema),
+        defaultValues: defaultValues,
+        context: { formType },
+    });
+
+    const {
+        handleSubmit,
+        formState: { isSubmitting, errors },
+        setValue,
+    } = methods;
+
+    console.log('errors', errors)
+    // Form submit handler
+    const onSubmit = handleSubmit(async (data: any) => {
+        // if (!data?.note || data.note === '') {
+        //   // openNoteForm.onTrue();
+        //   return;
+        // }
+        const admindata = {
+            ...data,
+            status: +data.status.id,
+            mobile_number: +data.mobile_number,
+            ...(formType === 'edit' && { id: editAdminRowId }),
+        };
+        if (formType !== 'edit') {
+            const response = await addAdminApi({ admindata });
+            if (response?.status === 200) {
+                fetchAdminList();
+                openAdminForm.onFalse();
+                openNoteForm.onFalse();
+                enqueueSnackbar(response?.data?.message, { variant: 'success' });
+            } else {
+                enqueueSnackbar(response?.data?.message, { variant: 'error' });
+            }
+        } else {
+            const response = await updateAdminApi({ admindata });
+            if (response?.status === 200) {
+                fetchAdminList();
+                openAdminForm.onFalse();
+                // openNoteForm.onFalse();
+                enqueueSnackbar(response?.data?.message, { variant: 'success' });
+            } else {
+                enqueueSnackbar(response?.data?.message, { variant: 'error' });
+            }
+        }
+    });
+
+    // admin get by id
+    const fetchAdmindetailsById = useCallback(async () => {
+        const response = await editAdminApi({ id: editAdminRowId });
+        if (response?.status === 200) {
+            setValue('name', response?.data?.data?.name);
+            setValue('last_name', response?.data?.data?.last_name);
+            setValue('email', response?.data?.data?.email);
+            setValue('mobile_number', response?.data?.data?.mobile_number);
+            const countryCode: any = countries?.find(
+                (country: any) => `+${country.phone}` === response?.data?.data?.country_code
+            );
+            setValue('country_code', countryCode);
+            const status: any = statusOptions?.find(
+                (statusId: any) => +statusId.id === response?.data?.data?.status
+            );
+            setValue('status', status);
+        }
+    }, [editAdminRowId, setValue]);
+
+    useEffect(() => {
+        if (editAdminRowId && formType === 'edit') {
+            fetchAdmindetailsById();
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [editAdminRowId, formType]);
+
+    return (
+        <>
+            <FormProvider methods={methods} onSubmit={onSubmit}>
+                {/* <Stack justifyContent="start" mb="20px" pl="8px">
+          <Typography variant="caption" sx={{ mb: '12px', fontSize: '16px' }}>
+            Profile Image *
+          </Typography>
+          {/* <RHFUploader
+          name="image"
+          required
+          folderName="Admins"
+          // onUpload={(file) => {
+          //   setValue('image', file, { shouldValidate: true });
+          // }}
+        /> */}
+
+                {/* <RHFUploadAvatar
+            name="image"
+            maxSize={3145728}
+            folder={FOLDER_NAME.ADMIN}
+            onHandleDrop={(fileName: any, options) => {
+              setValue('image', fileName, options);
+            }}
+            helperText
+          />
+        </Stack> */}
+                <Grid container spacing={3} sx={{ p: 1 }}>
+                    <Grid item xs={12} md={12}>
+                        <RHFTextField fullWidth name="name" label="Product Category Name" required />
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                        <RHFTextField fullWidth name="materials" label="Product Category Materials" required />
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                        <RHFTextField fullWidth name="finish" label="Product Category Finish" required />
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                        <RHFTextField fullWidth name="size" label="Product Category Size" required />
+                    </Grid> <Grid item xs={12} md={6}>
+                        <RHFTextField fullWidth name="thickness" label="Product Category Thickness" required />
+                    </Grid>
+                    <Grid item xs={12} md={12}>
+                        <RHFTextField fullWidth multiline rows={4} name="description" label="Product Category Description" required />
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                        <RHFAutocomplete
+                            fullWidth
+                            name="status"
+                            label="Status"
+                            options={statusOptions}
+                            isOptionEqualToValue={(option, value) => option.id === value.id}
+                            getOptionLabel={(option: any) => option.label}
+                            onChange={(event, newValue: any) =>
+                                setValue('status', newValue || null, { shouldValidate: true })
+                            }
+                            required
+                        />
+                    </Grid>
+                </Grid>
+                <Stack direction="row" gap="15px" justifyContent="end" mt="10px">
+                    <Button
+                        variant="contained"
+                        sx={{ bgcolor: '#255DA7' }}
+                        type="submit"
+                        disabled={isSubmitting}
+                    // onClick={() => openAdddmin.onTrue()}
+                    >
+                        {formType === 'add' ? 'Add Product Category' : 'Edit Product Category'}
+                    </Button>
+                    <Button variant="outlined" onClick={() => openAdminForm.onFalse()}>
+                        Cancel
+                    </Button>
+                </Stack>
+            </FormProvider>
+            <ActionNote
+                openNoteForm={openNoteForm}
+                handleFormSubmit={handleSubmit}
+                setNoteValue={setValue}
+                onFormSubmit={onSubmit}
+            />
+        </>
+    );
+};
+
+export default CreateProductCategory;

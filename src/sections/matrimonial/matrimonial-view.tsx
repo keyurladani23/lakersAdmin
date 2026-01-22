@@ -194,7 +194,7 @@ export const MatrimonialView = () => {
   const handleDeleteRow = useCallback(async (row: any) => {
     const response = await deleteMatrimonialApi({ id: row });
     if (response?.status === 200) {
-      fetchMatrimonialList({});
+      // fetchMatrimonialList({});
       enqueueSnackbar(response?.data?.message, { variant: 'success' });
     } else {
       enqueueSnackbar(response?.data?.message, { variant: 'error' });

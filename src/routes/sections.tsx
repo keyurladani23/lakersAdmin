@@ -17,6 +17,7 @@ import { useRouter } from './hooks';
 // ----------------------------------------------------------------------
 
 export const HomePage = lazy(() => import('src/pages/home'));
+export const ProductCategory = lazy(() => import('src/pages/product-category'));
 export const BlogPage = lazy(() => import('src/pages/blog'));
 export const UserPage = lazy(() => import('src/pages/admin'));
 export const LocationPage = lazy(() => import('src/pages/location'));
@@ -116,6 +117,7 @@ export function Router() {
           children: [
             { path: '', element: <HomePage />, index: true },
             { path: 'admin', element: <UserPage /> },
+            { path: 'product/category', element: <ProductCategory /> },
             { path: 'roles', element: <RolePermission /> },
             { path: 'member', element: <Members /> },
             { path: 'location', element: <LocationPage /> },

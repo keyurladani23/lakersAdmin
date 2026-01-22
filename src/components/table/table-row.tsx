@@ -111,7 +111,7 @@ export function TableRows<T>({
       return column.render(row[column.accessor], row);
     }
 
-    if (column.accessor === 'is_active') {
+    if (column.accessor === 'status') {
       return StatusCell({
         value: row[column.accessor],
         row,
@@ -252,7 +252,7 @@ export function RecursiveRows<T>({
               );
             }
 
-            if (column.accessor === 'is_active') {
+            if (column.accessor === 'status') {
               return StatusCell({
                 value: row[column.accessor],
                 row,
@@ -362,7 +362,7 @@ export function ExtraRows<T>({
               return <ActionCell rowData={row} handleOpenPopover={handleOpenPopover} />;
             }
 
-            if (column.accessor === 'is_active') {
+            if (column.accessor === 'status') {
               return StatusCell({
                 value: row[column.accessor],
                 row,

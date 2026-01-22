@@ -2,7 +2,7 @@ import { callApi } from './interceptor';
 
 // Admin login API function
 export const loginApi = async ({ data }: any) => {
-  const response = await callApi({ url: 'admin/sign_in', method: 'POST', body: data });
+  const response = await callApi({ url: 'admin/login', method: 'POST', body: data });
   return response;
 };
 

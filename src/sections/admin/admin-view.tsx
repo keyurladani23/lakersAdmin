@@ -61,6 +61,7 @@ export function AdminView() {
         filters,
       },
     });
+    console.log('response', response)
     if (response?.status === 200) {
       setTableData(response?.data?.data?.rows);
       setTotalData(response?.data?.data?.count);
@@ -120,8 +121,8 @@ export function AdminView() {
       render: (value: any, rowData: any) => (
         <Box gap={2} display="flex" alignItems="center">
           <Avatar
-            alt={rowData?.admin_images[0]?.image}
-            src={rowData?.admin_images[0]?.image}
+            alt={rowData?.admin_images?.[0]?.image}
+            src={rowData?.admin_images?.[0]?.image}
             onClick={() => showImage(rowData?.admin_images[0]?.image, true)}
             style={{
               cursor: 'pointer',
@@ -167,9 +168,9 @@ export function AdminView() {
       // render: (value: any) => <Box>{value || '-'}</Box>,
     },
     {
-      id: 'is_active',
+      id: 'status',
       label: 'Status',
-      accessor: 'is_active',
+      accessor: 'status',
       filter: true,
       filterType: SEARCH_INPUT_TYPES.AUTO_COMPLETE,
       width: 250,
@@ -178,18 +179,16 @@ export function AdminView() {
         { id: '0', label: 'InActive' },
       ],
     },
-    ...(access?.write_access || access?.delete_access
-      ? [
-          {
-            id: '',
-            label: 'Action',
-            accessor: 'action',
-            filter: false,
-            filterType: '',
-            disableSort: true,
-          },
-        ]
-      : []),
+
+    {
+      id: '',
+      label: 'Action',
+      accessor: 'action',
+      filter: false,
+      filterType: '',
+      disableSort: true,
+    },
+
   ];
 
   return (
@@ -199,19 +198,17 @@ export function AdminView() {
           <Typography variant="h4" flexGrow={1}>
             Admin List
           </Typography>
-          {access?.write_access && (
-            <Button
-              variant="contained"
-              sx={{ bgcolor: '#255DA7' }}
-              startIcon={<Iconify icon="mingcute:add-line" />}
-              onClick={() => {
-                setFormType('add');
-                openAdminForm.onTrue();
-              }}
-            >
-              Add Admin
-            </Button>
-          )}
+          <Button
+            variant="contained"
+            sx={{ bgcolor: '#255DA7' }}
+            startIcon={<Iconify icon="mingcute:add-line" />}
+            onClick={() => {
+              setFormType('add');
+              openAdminForm.onTrue();
+            }}
+          >
+            Add Admin
+          </Button>
         </Box>
 
         <CommonTable

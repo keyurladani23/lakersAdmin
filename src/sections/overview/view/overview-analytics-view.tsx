@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 import { DashboardContent } from 'src/layouts/dashboard';
-import { fetchNewsListApi, getDashboardCountApi } from 'src/api/dashboard';
+// import { fetchNewsListApi, getDashboardCountApi } from 'src/api/dashboard';
 
 import Grid from '@mui/material/Unstable_Grid2';
 // import Typography from '@mui/material/Typography';
@@ -22,22 +22,17 @@ import { AnalyticsWidgetSummary } from '../analytics-widget-summary';
 
 export function OverviewAnalyticsView() {
   const [dashboardCountData, setDashboardCountData] = useState<any>({});
-  const [newsData, setNewsData] = useState([]);
   // const[bookingListData,setBookingListData]=useState([])
 
   const getDashboardCountData = async () => {
-    const response = await getDashboardCountApi();
-    setDashboardCountData(response?.data?.data);
+    // const response = await getDashboardCountApi();
+    setDashboardCountData([]);
   };
 
-  const getNewData = async () => {
-    const response: any = await fetchNewsListApi();
-    setNewsData(response?.data?.data?.rows);
-  };
+
 
   useEffect(() => {
     getDashboardCountData();
-    getNewData();
   }, []);
 
   return (
@@ -192,10 +187,9 @@ export function OverviewAnalyticsView() {
         </Grid> */}
 
         {/* News */}
-        <Grid xs={12} md={6} lg={8}>
-          {/* _posts */}
+        {/* <Grid xs={12} md={6} lg={8}>
           <AnalyticsNews title="Recent News" list={newsData.slice(0, 5)} />
-        </Grid>
+        </Grid> */}
 
         {/* Event Booking */}
 

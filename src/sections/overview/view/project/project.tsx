@@ -35,7 +35,7 @@ const Project = () => {
   const tabConfig: any = {
     matrimonials: {
       label: 'Matrimonials',
-      fetchApi: fetchMatrimonialListApi,
+      // fetchApi: fetchMatrimonialListApi,
       tableName: TABLE_NAME.MATRIMONIALS,
       moduleName: MODULE_NAME.MATRIMONIALS,
       getColumns: (access: any) => [
