@@ -61,7 +61,6 @@ export function AdminView() {
         filters,
       },
     });
-    console.log('response', response)
     if (response?.status === 200) {
       setTableData(response?.data?.data?.rows);
       setTotalData(response?.data?.data?.count);
@@ -167,18 +166,18 @@ export function AdminView() {
       width: 250,
       // render: (value: any) => <Box>{value || '-'}</Box>,
     },
-    {
-      id: 'status',
-      label: 'Status',
-      accessor: 'status',
-      filter: true,
-      filterType: SEARCH_INPUT_TYPES.AUTO_COMPLETE,
-      width: 250,
-      options: [
-        { id: '1', label: 'Active' },
-        { id: '0', label: 'InActive' },
-      ],
-    },
+    // {
+    //   id: 'status',
+    //   label: 'Status',
+    //   accessor: 'status',
+    //   filter: true,
+    //   filterType: SEARCH_INPUT_TYPES.AUTO_COMPLETE,
+    //   width: 250,
+    //   options: [
+    //     { id: '1', label: 'Active' },
+    //     { id: '0', label: 'InActive' },
+    //   ],
+    // },
 
     {
       id: '',

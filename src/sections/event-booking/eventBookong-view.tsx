@@ -375,7 +375,6 @@ export function EventBookingView() {
       label: 'Transaction ID',
       accessor: 'transaction_id',
       render: (_value: any, rowData: any) => {
-        console.log('rowData: ', rowData);
         const transactionId = rowData?.order_transactions[0]?.transaction_id;
 
         return (

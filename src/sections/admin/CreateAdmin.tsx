@@ -25,13 +25,7 @@ interface Type {
   openAdminForm: any;
   editAdminRowId: string | number | any;
 }
-
-const statusOptions = [
-  { id: '1', label: 'Active' },
-  { id: '0', label: 'Inactive' },
-];
 const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }: Type) => {
-  console.log('formType', formType)
   const { enqueueSnackbar } = useSnackbar();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -67,10 +61,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
           .oneOf([yup.ref('password')], FORM_VALIDATION?.REQUIRED?.MATCH?.PASSWORD),
       otherwise: (schema) => schema.notRequired(),
     }),
-    status: yup
-      .object()
-      .transform((value) => (value === '' ? null : value))
-      .required(FORM_VALIDATION?.REQUIRED?.STATUS),
   });
 
   // Form defaultValues
@@ -81,7 +71,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     mobile_number: '',
     password: '',
     country_code: { code: 'IN', label: 'India', phone: '91' },
-    status: { id: 1, label: 'Active' },
   };
   const editDefaultValues = {
     first_name: '',
@@ -89,7 +78,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     email: '',
     mobile_number: '',
     country_code: { code: 'IN', label: 'India', phone: '91' },
-    status: { id: 1, label: 'Active' },
   };
 
   const methods = useForm({
@@ -105,7 +93,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     setValue,
   } = methods;
   
-  console.log('errors', errors)
   // Form submit handler
   const onSubmit = handleSubmit(async (data: any) => {
     // if (!data?.note || data.note === '') {
@@ -114,7 +101,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
     // }
     const admindata = {
       ...data,
-      status: +data.status.id,
       mobile_number: +data.mobile_number,
       ...(formType === 'edit' && { id: editAdminRowId }),
     };
@@ -153,10 +139,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
         (country: any) => `+${country.phone}` === response?.data?.data?.country_code
       );
       setValue('country_code', countryCode);
-      const status: any = statusOptions?.find(
-        (statusId: any) => +statusId.id === response?.data?.data?.status
-      );
-      setValue('status', status);
     }
   }, [editAdminRowId, setValue]);
 
@@ -275,20 +257,6 @@ const CreateAdmin = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }
               />
             </Grid>
           )}
-          <Grid item xs={12} md={6}>
-            <RHFAutocomplete
-              fullWidth
-              name="status"
-              label="Status"
-              options={statusOptions}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              getOptionLabel={(option: any) => option.label}
-              onChange={(event, newValue: any) =>
-                setValue('status', newValue || null, { shouldValidate: true })
-              }
-              required
-            />
-          </Grid>
         </Grid>
         <Stack direction="row" gap="15px" justifyContent="end" mt="10px">
           <Button

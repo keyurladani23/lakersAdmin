@@ -52,7 +52,6 @@ export const updateEventBookingStatusApi = async ({ Booking }: any) => {
 
 // Add Event Booking Callback API function
 export const callbackApi = async ({ data }: any) => {
-  console.log('data: ', data);
   const response = await callApi({
     url: 'utils/payment/callback/v2',
     method: 'POST',

@@ -2,85 +2,50 @@ import * as yup from 'yup';
 import { useSnackbar } from 'notistack';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
+import { Grid, Stack, Button } from '@mui/material';
 
-import { addAdminApi, editAdminApi, updateAdminApi } from 'src/api/admin';
 
-import { Grid, Stack, Button, IconButton, InputAdornment } from '@mui/material';
-
-import { useBoolean } from 'src/hooks/use-boolean';
-
-import { countries } from 'src/utils/countries';
 import { FORM_VALIDATION } from 'src/utils/constants';
 
-import { Iconify } from 'src/components/iconify';
-// import RHFUploader from 'src/components/hook-form/rhf-uploader';
 import FormProvider, { RHFTextField, RHFAutocomplete } from 'src/components/hook-form';
 
-import ActionNote from '../note';
+import { addProductCategoryApi, getProductCategoryApi, updateProductCategoryApi } from 'src/api/product-category';
 
 interface Type {
     formType: string;
-    fetchAdminList: any;
-    openAdminForm: any;
-    editAdminRowId: string | number | any;
+    fetchProductCategoryList: any;
+    openProductCategoryForm: any;
+    editProductCategoryRowId: string | number | any;
 }
 
 const statusOptions = [
     { id: '1', label: 'Active' },
     { id: '0', label: 'Inactive' },
 ];
-const CreateProductCategory = ({ formType, fetchAdminList, openAdminForm, editAdminRowId }: Type) => {
-    console.log('formType', formType)
+const CreateProductCategory = ({ formType, fetchProductCategoryList, openProductCategoryForm, editProductCategoryRowId }: Type) => {
     const { enqueueSnackbar } = useSnackbar();
-    const [showPassword, setShowPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const openNoteForm = useBoolean();
 
-    //  Validation Schema
     const validationSchema = yup.object().shape({
         name: yup.string().required(FORM_VALIDATION?.REQUIRED?.FIRST_NAME),
-        last_name: yup.string().required(FORM_VALIDATION?.REQUIRED?.LAST_NAME),
-        email: yup
-            .string()
-            .email(FORM_VALIDATION?.REQUIRED?.INVALID?.EMAIL)
-            .matches(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, FORM_VALIDATION?.REQUIRED?.INVALID?.EMAIL)
-            .required(FORM_VALIDATION?.REQUIRED?.EMAIL),
-        mobile_number: yup
-            .string()
-            .required(FORM_VALIDATION?.REQUIRED?.MOBILE_NUMBER)
-            .matches(/^[0-9]+$/, FORM_VALIDATION?.REQUIRED?.MATCH?.MOBILE_NUMBER)
-            .min(10, FORM_VALIDATION?.REQUIRED?.RANGE?.MOBILE_NUMBER),
-        password: yup.string().when('$formType', {
-            is: 'add',
-            then: (schema) =>
-                schema
-                    .required(FORM_VALIDATION?.REQUIRED?.PASSWORD)
-                    .min(6, FORM_VALIDATION?.REQUIRED?.RANGE?.PASSWORD),
-            otherwise: (schema) => schema.notRequired(),
-        }),
-        confirm_password: yup.string().when('$formType', {
-            is: 'add',
-            then: (schema) =>
-                schema
-                    .required(FORM_VALIDATION?.REQUIRED?.CONFIRM_PASSWORD)
-                    .oneOf([yup.ref('password')], FORM_VALIDATION?.REQUIRED?.MATCH?.PASSWORD),
-            otherwise: (schema) => schema.notRequired(),
-        }),
+        materials: yup.string().optional(),
+        finish: yup.string().optional(),
+        size: yup.string().optional(),
+        thickness: yup.string().optional(),
+        description: yup.string().optional(),
         status: yup
             .object()
             .transform((value) => (value === '' ? null : value))
             .required(FORM_VALIDATION?.REQUIRED?.STATUS),
     });
 
-    // Form defaultValues
     const defaultValues = {
         name: '',
-        last_name: '',
-        email: '',
-        mobile_number: '',
-        password: '',
-        country_code: { code: 'IN', label: 'India', phone: '91' },
+        materials: '',
+        finish: '',
+        size: '',
+        thickness: '',
+        description: "",
         status: { id: 1, label: 'Active' },
     };
 
@@ -93,39 +58,30 @@ const CreateProductCategory = ({ formType, fetchAdminList, openAdminForm, editAd
 
     const {
         handleSubmit,
-        formState: { isSubmitting, errors },
+        formState: { isSubmitting },
         setValue,
+        reset,
     } = methods;
 
-    console.log('errors', errors)
-    // Form submit handler
     const onSubmit = handleSubmit(async (data: any) => {
-        // if (!data?.note || data.note === '') {
-        //   // openNoteForm.onTrue();
-        //   return;
-        // }
-        const admindata = {
-            ...data,
-            status: +data.status.id,
-            mobile_number: +data.mobile_number,
-            ...(formType === 'edit' && { id: editAdminRowId }),
-        };
         if (formType !== 'edit') {
-            const response = await addAdminApi({ admindata });
+            const response = await addProductCategoryApi({ data });
             if (response?.status === 200) {
-                fetchAdminList();
-                openAdminForm.onFalse();
-                openNoteForm.onFalse();
+                fetchProductCategoryList();
+                openProductCategoryForm.onFalse();
                 enqueueSnackbar(response?.data?.message, { variant: 'success' });
             } else {
                 enqueueSnackbar(response?.data?.message, { variant: 'error' });
             }
         } else {
-            const response = await updateAdminApi({ admindata });
+            const updateData = {
+                ...data,
+                status: data?.status?.id === "1" ? 1: 0
+            }
+            const response = await updateProductCategoryApi({ updateData });
             if (response?.status === 200) {
-                fetchAdminList();
-                openAdminForm.onFalse();
-                // openNoteForm.onFalse();
+                fetchProductCategoryList();
+                openProductCategoryForm.onFalse();
                 enqueueSnackbar(response?.data?.message, { variant: 'success' });
             } else {
                 enqueueSnackbar(response?.data?.message, { variant: 'error' });
@@ -133,58 +89,26 @@ const CreateProductCategory = ({ formType, fetchAdminList, openAdminForm, editAd
         }
     });
 
-    // admin get by id
-    const fetchAdmindetailsById = useCallback(async () => {
-        const response = await editAdminApi({ id: editAdminRowId });
+    const fetchProductCategoryById = useCallback(async () => {
+        const response = await getProductCategoryApi({ id: editProductCategoryRowId });
         if (response?.status === 200) {
-            setValue('name', response?.data?.data?.name);
-            setValue('last_name', response?.data?.data?.last_name);
-            setValue('email', response?.data?.data?.email);
-            setValue('mobile_number', response?.data?.data?.mobile_number);
-            const countryCode: any = countries?.find(
-                (country: any) => `+${country.phone}` === response?.data?.data?.country_code
-            );
-            setValue('country_code', countryCode);
-            const status: any = statusOptions?.find(
-                (statusId: any) => +statusId.id === response?.data?.data?.status
-            );
-            setValue('status', status);
+            reset(response?.data?.data)
+            const status = response?.data?.data?.status === 1 ? { id: 1, label: 'Active' } : { id: 0, label: 'Inactive' }
+
+            setValue("status", status)
         }
-    }, [editAdminRowId, setValue]);
+    }, [editProductCategoryRowId, setValue]);
 
     useEffect(() => {
-        if (editAdminRowId && formType === 'edit') {
-            fetchAdmindetailsById();
+        if (editProductCategoryRowId && formType === 'edit') {
+            fetchProductCategoryById();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [editAdminRowId, formType]);
+    }, [editProductCategoryRowId, formType]);
 
     return (
         <>
             <FormProvider methods={methods} onSubmit={onSubmit}>
-                {/* <Stack justifyContent="start" mb="20px" pl="8px">
-          <Typography variant="caption" sx={{ mb: '12px', fontSize: '16px' }}>
-            Profile Image *
-          </Typography>
-          {/* <RHFUploader
-          name="image"
-          required
-          folderName="Admins"
-          // onUpload={(file) => {
-          //   setValue('image', file, { shouldValidate: true });
-          // }}
-        /> */}
-
-                {/* <RHFUploadAvatar
-            name="image"
-            maxSize={3145728}
-            folder={FOLDER_NAME.ADMIN}
-            onHandleDrop={(fileName: any, options) => {
-              setValue('image', fileName, options);
-            }}
-            helperText
-          />
-        </Stack> */}
                 <Grid container spacing={3} sx={{ p: 1 }}>
                     <Grid item xs={12} md={12}>
                         <RHFTextField fullWidth name="name" label="Product Category Name" required />
@@ -228,17 +152,11 @@ const CreateProductCategory = ({ formType, fetchAdminList, openAdminForm, editAd
                     >
                         {formType === 'add' ? 'Add Product Category' : 'Edit Product Category'}
                     </Button>
-                    <Button variant="outlined" onClick={() => openAdminForm.onFalse()}>
+                    <Button variant="outlined" onClick={() => openProductCategoryForm.onFalse()}>
                         Cancel
                     </Button>
                 </Stack>
             </FormProvider>
-            <ActionNote
-                openNoteForm={openNoteForm}
-                handleFormSubmit={handleSubmit}
-                setNoteValue={setValue}
-                onFormSubmit={onSubmit}
-            />
         </>
     );
 };
