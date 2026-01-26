@@ -27,7 +27,7 @@ const CreateProductCategory = ({ formType, fetchProductCategoryList, openProduct
     const { enqueueSnackbar } = useSnackbar();
 
     const validationSchema = yup.object().shape({
-        name: yup.string().required(FORM_VALIDATION?.REQUIRED?.FIRST_NAME),
+        name: yup.string().required("Product category name is required!"),
         materials: yup.string().optional(),
         finish: yup.string().optional(),
         size: yup.string().optional(),
@@ -114,18 +114,18 @@ const CreateProductCategory = ({ formType, fetchProductCategoryList, openProduct
                         <RHFTextField fullWidth name="name" label="Product Category Name" required />
                     </Grid>
                     <Grid item xs={12} md={6}>
-                        <RHFTextField fullWidth name="materials" label="Product Category Materials" required />
+                        <RHFTextField fullWidth name="materials" label="Product Category Materials"  />
                     </Grid>
                     <Grid item xs={12} md={6}>
-                        <RHFTextField fullWidth name="finish" label="Product Category Finish" required />
+                        <RHFTextField fullWidth name="finish" label="Product Category Finish"  />
                     </Grid>
                     <Grid item xs={12} md={6}>
-                        <RHFTextField fullWidth name="size" label="Product Category Size" required />
+                        <RHFTextField fullWidth name="size" label="Product Category Size"  />
                     </Grid> <Grid item xs={12} md={6}>
-                        <RHFTextField fullWidth name="thickness" label="Product Category Thickness" required />
+                        <RHFTextField fullWidth name="thickness" label="Product Category Thickness"  />
                     </Grid>
                     <Grid item xs={12} md={12}>
-                        <RHFTextField fullWidth multiline rows={4} name="description" label="Product Category Description" required />
+                        <RHFTextField fullWidth multiline rows={4} name="description" label="Product Category Description"  />
                     </Grid>
                     <Grid item xs={12} md={6}>
                         <RHFAutocomplete

@@ -37,6 +37,8 @@ export const JOB_TYPE_LOOKING = {
 export const MODULE_NAME = {
   ADMIN: 'Admin',
   PRODUCT_CATEGORY: 'Product Category',
+  PRODUCT: 'Product',
+  PRODUCT_VARIANT: 'Product Variant',
   ROLE: 'Role & Permission',
   MEMBER: 'Member',
   BUSINESS: 'Business',
